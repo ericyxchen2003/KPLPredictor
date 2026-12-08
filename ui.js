@@ -53,10 +53,14 @@ function changeTeam(camp,id) {
   else next.teams[t]=id;
   commit(next);
 }
+function seriesWithNextHero(h) {
+  const next=structuredClone(series);
+  next.rounds[next.game].prefix.push(h);
+  return next;
+}
 function addHero(h) {
   if (!ranking.some(r=>r.h===h)) return;
-  const next=structuredClone(series);next.rounds[next.game].prefix.push(h);
-  if (commit(next) && $('pool').open) $('pool').close();
+  if (commit(seriesWithNextHero(h)) && $('pool').open) $('pool').close();
   else if (!$('error').hidden && $('pool').open) $('poolMessage').textContent=$('error').textContent;
 }
 function resultControl(n) {
@@ -160,12 +164,30 @@ function renderWin(r) {
   $('winNote').textContent=(state.teams.every(Boolean)?'':'未选战队按联赛平均实力估计。')+detail+
     (state.priorResults.length?' 已计入 '+state.priorResults.length+' 局赛果。':'')+
     (outcomeModel.benchmark.usesKills && state.priorKills.length?' 已计入 '+state.priorKills.length+' 局击杀比分。':'');
+  return blue;
+}
+function candidateImpact(h,currentBlue) {
+  const state=Series.outcomeState(seriesWithNextHero(h));
+  const blue=KPLOutcome.predict(outcomeModel,state);
+  const blueTenths=Math.round(blue*1000);
+  const change=blue-currentBlue;
+  const hundredths=Math.sign(change)*Math.round(Math.abs(change)*10000);
+  const impact=el('span','candidateImpact');
+  for(const [camp,side] of sides.entries()){
+    const row=el('span','impactSide '+(camp===0?'blue':'red'));
+    const rate=(camp===0?blueTenths:1000-blueTenths)/10;
+    const delta=camp===0?hundredths:-hundredths;
+    const signed=(delta>0?'+':delta<0?'−':'')+(Math.abs(delta)/100).toFixed(2);
+    row.append(el('span','',side+'方'),el('b','afterRate',rate.toFixed(1)+'%'),el('span','impactDelta','('+signed+')'));
+    impact.append(row);
+  }
+  return impact;
 }
 function render() {
   const r=current(), i=r.prefix.length, summary=Series.hasSummary(r),blind=series.game===7;
   const turn=blind || summary ? null:order()[i];
   renderSetup();
-  renderWin(r);
+  const currentBlue=renderWin(r);
   $('stamp').textContent='数据截至 '+model.date+' · '+model.games.toLocaleString()+' 局';
   $('nextTeam').textContent='第 '+series.game+' 局'+(turn?'  /  第 '+(i+1)+' 手':'');
   $('next').textContent=turn?sides[+turn[0]-1]+'方'+action(turn[1])+' · '+team(r.blue^(+turn[0]-1)):
@@ -184,11 +206,17 @@ function render() {
     mark.title=sides[+t[0]-1]+'方'+action(t[1])+' · '+(hero(r.prefix[j])||'待录入');return mark;
   }):[]));
   ranking=turn?KPL.predict(model,Series.predictionState(series)):[];
+  const note=$('impactNote');
+  if(note){
+    note.hidden=!ranking.length;
+    if(ranking.length)note.textContent='若'+sides[+turn[0]-1]+'方'+action(turn[1])+'该英雄，双方预测胜率如下。括号内是相对当前胜率的变化，单位为百分点。';
+  }
   const panel=$('ranks');panel.replaceChildren();
   for (const [j,item] of ranking.slice(0,5).entries()) {
     const b=button('',()=>addHero(item.h),'rank');
-    b.setAttribute('aria-label','录入'+hero(item.h));b.dataset.hero=item.h;
-    b.append(portrait(item.h),el('strong','',hero(item.h)),el('span','num',(item.probability*100).toFixed(1)+'%'),el('small','','#'+(j+1)+' · 录入'));panel.append(b);
+    b.dataset.hero=item.h;
+    b.append(portrait(item.h),el('strong','',hero(item.h)),el('span','num','检索 '+(item.probability*100).toFixed(1)+'%'),
+      candidateImpact(item.h,currentBlue),el('small','','#'+(j+1)+' · 录入'));panel.append(b);
   }
   if (!ranking.length) panel.append(el('p','message',blind?'巅峰对决没有逐手禁选。':summary?'已保存的阵容将用于后续小局。':turn?'当前没有可用英雄。':'本局已录入完成。'));
   $('workspace').hidden=false;$('newSeries').disabled=false;

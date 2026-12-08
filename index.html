@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>KPL BP 预测台</title><link rel="stylesheet" href="style.css">
+  <title>KPL BP 预测台</title><link rel="stylesheet" href="style.css?v=2">
   <script defer src="rules.js"></script><script defer src="retrieval.js"></script><script defer src="predictor.js"></script><script defer src="series.js"></script>
-  <script defer src="team-form.js"></script><script defer src="win-calibration.js"></script><script defer src="outcome.js"></script><script defer src="model.js"></script><script defer src="outcome-model.js"></script><script defer src="ui.js"></script>
+  <script defer src="team-form.js"></script><script defer src="win-calibration.js"></script><script defer src="outcome.js"></script><script defer src="model.js"></script><script defer src="outcome-model.js"></script><script defer src="ui.js?v=2"></script>
 </head>
 <body>
 <header><div class="wrap mast"><div class="brand"><b>KPL</b><i></i> BP 预测台</div><div class="liveActions"><button id="newSeries" disabled>新建系列赛</button></div></div></header>
@@ -45,7 +45,7 @@
         <div class="sectionTitle progressTitle"><h2>征召进度</h2><span id="progress"></span></div><div id="timeline"></div>
       </section>
       <aside class="predictions"><div class="sectionTitle"><h2>下一手预测</h2><span title="百分比是检索模型对所有可用英雄给出的相对概率。首选还会按禁选阶段和候选分差校准。">检索概率</span></div>
-        <div id="ranks" aria-live="polite"></div></aside>
+        <p class="hint" id="impactNote" hidden></p><div id="ranks" aria-live="polite" aria-describedby="impactNote"></div></aside>
     </div>
   </section>
 </main>

@@ -43,6 +43,9 @@ input,textarea,select{width:100%;display:block;padding:9px 10px;background:#fff;
 .portrait{width:44px;height:44px;position:relative;display:inline-grid;place-items:center;flex-shrink:0;border-radius:6px;overflow:hidden;background:#dfe9ef;color:#527089;font-size:14px;font-weight:750}
 .portrait img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.rank .portrait{width:40px;height:40px;grid-row:span 2}
 .rank .num{font:600 13px Consolas,monospace;color:#366a52}.rank strong{font-size:14px;overflow-wrap:anywhere}.rank small{grid-column:1/-1;color:var(--muted);font-weight:500;font-size:11px;border-top:1px solid #e3e9ed;margin-top:4px;padding-top:3px}
+#impactNote{margin:0 0 10px}.candidateImpact{grid-column:1/-1;display:grid;gap:3px;border-top:1px solid #e3e9ed;margin-top:5px;padding-top:6px}
+.impactSide{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:3px;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.impactSide.blue{color:var(--blue)}.impactSide.red{color:var(--red)}.afterRate{text-align:right}.impactDelta{text-align:right;min-width:4.4em;color:var(--muted);font-weight:500}
 dialog{width:min(690px,94vw);padding:20px;border:1px solid var(--line);border-radius:12px;max-height:92dvh;color:var(--ink);box-shadow:0 22px 80px #10263744}dialog::backdrop{background:#14293b73}
 #historyEditor{width:min(740px,94vw)}#settings,#resetDialog{width:min(480px,94vw)}.dialogHead{margin-bottom:10px}.close{font-size:21px;line-height:1;padding:5px 8px}.tabs{margin:10px 0}
 .heroGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;max-height:48dvh;overflow:auto;padding:3px;align-content:start}
@@ -70,7 +73,7 @@ dialog{width:min(690px,94vw);padding:20px;border:1px solid var(--line);border-ra
 @media(max-width:760px){
   .matchFields{grid-template-columns:1fr auto 1fr;gap:6px}.matchFields label:last-child{grid-column:1/-1;display:flex;align-items:center;gap:8px}.matchFields label:last-child select{width:90px}
   .heading{align-items:flex-start;flex-direction:column;gap:3px}.historyBar{align-items:flex-start;flex-direction:column;gap:6px}
-  #ranks{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}#camps{gap:7px}.camp{padding:8px}.bans .slot{flex-direction:column}
+  #ranks{grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr))}#camps{gap:7px}.camp{padding:8px}.bans .slot{flex-direction:column}
 }
 @media(max-width:560px){
   .wrap{width:95%}.mast{height:46px}.heading{margin:12px 0 8px}.matchSetup,.board,.predictions,.historyBar{padding:11px}
