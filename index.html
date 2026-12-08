@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>KPL BP 预测台</title><link rel="stylesheet" href="style.css">
+  <script defer src="rules.js"></script><script defer src="retrieval.js"></script><script defer src="predictor.js"></script><script defer src="series.js"></script>
+  <script defer src="team-form.js"></script><script defer src="win-calibration.js"></script><script defer src="outcome.js"></script><script defer src="model.js"></script><script defer src="outcome-model.js"></script><script defer src="ui.js"></script>
+</head>
+<body>
+<header><div class="wrap mast"><div class="brand"><b>KPL</b><i></i> BP 预测台</div><div class="liveActions"><button id="newSeries" disabled>新建系列赛</button></div></div></header>
+<main class="wrap">
+  <div class="heading"><h1>比赛征召台</h1><span id="stamp" class="sub">正在加载本地模型…</span></div>
+  <p id="error" role="alert" hidden></p>
+  <section id="workspace" hidden>
+    <section class="matchSetup" aria-label="选择比赛双方与局号">
+      <div class="sectionTitle"><h2>选择对阵战队</h2><button class="linkButton" id="settingsButton">更多设置</button></div>
+      <div class="matchFields">
+        <label class="blueLabel">蓝方战队<select id="blue"></select></label>
+        <button id="swap" title="交换本局蓝红方，前局英雄跟随战队">⇄ 换边</button>
+        <label class="redLabel">红方战队<select id="red"></select></label>
+        <label>系列赛制<select id="bo"><option value="5">BO5</option><option value="7">BO7</option></select></label>
+      </div>
+      <nav id="roundNav" aria-label="切换小局"></nav>
+    </section>
+    <section id="historyBar" class="historyBar" hidden>
+      <div><h2>前局阵容与赛果</h2><p class="hint" id="historyHint"></p></div><div id="historyLinks"></div>
+    </section>
+    <section class="liveBar" aria-label="记录赛场实际禁选">
+      <div><p class="stepLabel" id="nextTeam"></p><h2 id="next" aria-live="polite"></h2></div>
+      <div class="liveActions"><button id="undo">撤销上一手</button><button class="primary" id="openPool"></button><button class="primary" id="advance" hidden></button></div>
+    </section>
+    <div class="layout">
+      <section class="winPanel" aria-labelledby="winTitle">
+        <div class="sectionTitle"><h2 id="winTitle">本局胜率</h2><span id="winStage"></span></div>
+        <div id="winEstimate" aria-live="polite" aria-atomic="true">
+          <div class="winTeams"><div class="winBlue"><span id="winBlueName"></span><strong id="winBlue"></strong></div><div class="winRed"><span id="winRedName"></span><strong id="winRed"></strong></div></div>
+          <div class="winTrack" aria-hidden="true"><i id="winFill"></i></div>
+        </div>
+        <p class="hint" id="winNote"></p>
+        <div id="currentResult"></div>
+        <details class="winBenchmark"><summary>这项预测有多准？</summary><p class="hint" id="winBenchmark"></p></details>
+      </section>
+      <section class="board">
+        <div class="sectionTitle"><h2>已记录的 BP</h2><span id="formatLabel"></span></div><div id="camps"></div>
+        <div class="sectionTitle progressTitle"><h2>征召进度</h2><span id="progress"></span></div><div id="timeline"></div>
+      </section>
+      <aside class="predictions"><div class="sectionTitle"><h2>下一手预测</h2><span title="百分比是检索模型对所有可用英雄给出的相对概率。首选还会按禁选阶段和候选分差校准。">检索概率</span></div>
+        <div id="ranks" aria-live="polite"></div></aside>
+    </div>
+  </section>
+</main>
+<footer class="wrap sub"><p>赛事和英雄头像来自<a href="https://pvp.qq.com/matchdata/index.html">腾讯王者荣耀赛事数据平台</a>。历史 BP 使用<a href="https://github.com/Fire-Phoenixs/kpl-bp-dataset">火凤凰 KPL 数据集</a>，经筛选和校正后训练模型，遵循 <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>。</p></footer>
+<dialog id="pool" aria-labelledby="poolTitle"><div class="dialogHead"><h2 id="poolTitle">录入英雄</h2><button class="close" data-close aria-label="关闭">×</button></div>
+  <label for="search">搜索实际发生的英雄</label><input id="search" type="search" placeholder="输入英雄名或英雄 ID">
+  <div id="laneTabs" class="tabs"></div><p class="error" id="poolMessage" role="alert"></p><div id="heroes" class="heroGrid"></div>
+</dialog>
+<dialog id="historyEditor" aria-labelledby="historyTitle">
+  <div class="dialogHead"><h2 id="historyTitle"></h2><button class="close" data-close aria-label="关闭">×</button></div>
+  <p class="hint" id="historyHelp"></p>
+  <div class="tabs historyKinds"><button id="pickHistory">已选阵容</button><button id="banHistory">禁用记录（选填）</button></div>
+  <div id="historyTeams"></div>
+  <label id="historySearchLabel" for="historySearch"></label><input id="historySearch" type="search" placeholder="搜索英雄名或 ID">
+  <div id="historyLanes" class="tabs"></div><div id="historyHeroes" class="heroGrid"></div>
+  <p id="historyError" class="error" role="alert"></p>
+  <div class="formFoot"><span id="historyCount"></span><button data-close>取消</button><button class="primary" id="saveHistory">保存前局记录</button></div>
+</dialog>
+<dialog id="settings" aria-labelledby="setupTitle"><form id="setup">
+  <div class="dialogHead"><h2 id="setupTitle">更多设置</h2><button class="close" type="button" data-close aria-label="关闭">×</button></div>
+  <label>征召规则<select id="format"><option value="20">10 个禁用位 · 现行</option><option value="18">8 个禁用位 · 历史</option></select></label>
+  <label>比赛日期<input id="matchDate" type="date" required></label>
+  <label>本场额外不可用英雄<textarea id="disabled" rows="2" placeholder="用顿号或空格分隔"></textarea></label>
+  <div id="legacyFields" hidden><h3 id="legacyTitle"></h3><div id="legacyLists"></div></div>
+  <p id="formError" class="error" role="alert"></p><div class="formFoot"><button type="button" data-close>取消</button><button class="primary">保存设置</button></div>
+</form></dialog>
+<dialog id="resetDialog" aria-labelledby="resetTitle"><h2 id="resetTitle">开始新的系列赛？</h2><p class="hint">开始后会清空当前系列赛的战队和各局记录。</p>
+  <div class="formFoot"><button data-close>保留当前比赛</button><button class="primary" id="confirmNew">开始新系列赛</button></div></dialog>
+</body></html>
